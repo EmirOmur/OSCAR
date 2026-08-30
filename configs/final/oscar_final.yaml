@@ -1,0 +1,49 @@
+# Final model: fine-tunes from the best HPO checkpoint on the FULL
+# trainval split, evaluated (once, by scripts/test.py) against the
+# protected test_full split. Never uses --no-validate (spec section 7) —
+# every epoch validates against dataset.val below.
+#
+# `training.from_best_trial: true` auto-transfers lr/weight_decay/
+# warmup_iters/load_from from outputs/experiments/hpo_trials/best_trial.json
+# (spec section 10 — "en iyi parametreler final train configine otomatik
+# aktarılsın"). Run scripts/run_hpo.py before this.
+#
+# Usage:
+#   docker compose run --rm oscar python scripts/train.py \
+#     --config configs/final/oscar_final.yaml
+
+run_name: final
+mode: hpo  # fine-tuning from a checkpoint (load_from is set), not from-scratch
+
+base_config: /opt/open-deepinfrared/configs/oscar/sota/oscar_w_noco_head_r18_caffe_fpn_p2_128_gn-head_1x_sirst_det2noco.py
+
+dataset:
+  root: /workspace/data/SIRST-V2
+  train_split: /workspace/data/SIRST-V2/splits/trainval_full.txt
+  # Per-epoch validation (cfg.data.val, used by mmdet's EvalHook for
+  # save_best checkpoint selection and by our EarlyStoppingHook) MUST NOT be
+  # the protected test split — spec section 7 forbids using test_full for
+  # anything except the single scripts/test.py run. We validate against the
+  # held-out HPO validation split instead, which also lets us keep
+  # per-epoch validation ON (no --no-validate) without any leakage.
+  val_split: /workspace/data/SIRST-V2/splits/hpo/val_hpo.txt
+  # cfg.data.test — only read by scripts/test.py's one-time protected
+  # evaluation after training finishes, never touched during training.
+  test_split: /workspace/data/SIRST-V2/splits/test_full.txt
+
+training:
+  from_best_trial: true
+  epochs: 12          # upper bound; early_stopping below can stop sooner
+  batch_size: 8
+  workers: 2
+  seed: 42
+
+checkpoint_selection: best_metric  # scientifically-safe default (see README)
+
+early_stopping:
+  metric_name: mNoCoAP
+  mode: max
+  patience: 3
+  min_delta: 0.001
+  min_epochs: 4
+  max_epochs: 30

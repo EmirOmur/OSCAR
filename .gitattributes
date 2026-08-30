@@ -1,0 +1,13 @@
+# Force LF line endings in the repository regardless of a contributor's
+# local core.autocrlf setting — this project's scripts run inside a Linux
+# Docker container; a CRLF-corrupted shebang line (`#!/usr/bin/env bash\r`)
+# breaks the interpreter lookup on Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pth binary
+*.pkl binary
+*.db binary
+*.ipynb text eol=lf

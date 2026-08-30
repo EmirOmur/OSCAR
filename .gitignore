@@ -1,0 +1,47 @@
+# secrets
+.env
+oscar_dagshub_env.sh
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# data / outputs (volumes; never committed)
+/data/**
+!/data/README.md
+/outputs/checkpoints/**
+/outputs/experiments/**
+/outputs/logs/**
+/outputs/reports/**
+/outputs/predictions/**
+/outputs/visualizations/**
+/outputs/runs/**
+!/outputs/**/.gitkeep
+
+# configs generated at runtime by scripts/train.py / scripts/run_hpo.py
+/configs/generated/**
+
+# large artifacts that might get dropped in by mistake
+*.pth
+*.pkl
+*.db
+*.sqlite
+*.sqlite3
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# notebook checkpoints
+.ipynb_checkpoints/
+
+# local venvs
+.venv/
+venv/

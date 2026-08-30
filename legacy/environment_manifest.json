@@ -1,0 +1,20 @@
+{
+  "created_at_utc": "2026-08-03T06:25:55.951650+00:00",
+  "repository": "https://github.com/YimianDai/open-deepinfrared",
+  "repo_commit": "3398042a1273005492a343596b064ebd4fe511b4",
+  "python": "Python 3.7.12",
+  "torch": "1.12.1",
+  "torch_cuda": "11.3",
+  "mmcv": "1.7.0",
+  "mmdet": "2.25.2",
+  "mmseg": "0.29.1",
+  "paths": {
+    "DRIVE_ROOT": "/content/drive/MyDrive/OSCAR_HPO",
+    "DATASETS_DIR": "/content/drive/MyDrive/OSCAR_HPO/datasets",
+    "CHECKPOINTS_DIR": "/content/drive/MyDrive/OSCAR_HPO/checkpoints",
+    "CONFIGS_DIR": "/content/drive/MyDrive/OSCAR_HPO/configs",
+    "EXPERIMENTS_DIR": "/content/drive/MyDrive/OSCAR_HPO/experiments",
+    "OPTUNA_DIR": "/content/drive/MyDrive/OSCAR_HPO/optuna",
+    "LOGS_DIR": "/content/drive/MyDrive/OSCAR_HPO/logs"
+  }
+}

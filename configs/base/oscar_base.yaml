@@ -1,0 +1,35 @@
+# Shared defaults every other config inherits from (by copy — mmdet/yaml has
+# no native include mechanism here, so treat this file as the reference
+# template rather than something programmatically merged).
+#
+# Paths below use the container's default mounts (see docker-compose.yml /
+# .env.example). Override by editing a copy of this file or by changing the
+# corresponding environment variable (SIRST_ROOT, OPEN_DEEPINFRARED_DIR).
+
+base_config: /opt/open-deepinfrared/configs/oscar/sota/oscar_w_noco_head_r18_caffe_fpn_p2_128_gn-head_1x_sirst_det2noco.py
+
+dataset:
+  root: /workspace/data/SIRST-V2
+  image_dir: /workspace/data/SIRST-V2/images
+  annotation_dir: /workspace/data/SIRST-V2/annotations
+  trainval_full_split: /workspace/data/SIRST-V2/splits/trainval_full.txt
+  test_full_split: /workspace/data/SIRST-V2/splits/test_full.txt
+  hpo_train_split: /workspace/data/SIRST-V2/splits/hpo/train_hpo.txt
+  hpo_val_split: /workspace/data/SIRST-V2/splits/hpo/val_hpo.txt
+
+# The official Open-DeepInfrared OSCAR recipe (ported from the notebook's
+# verify_training_gate.py hard checks — see src/oscar_pipeline/config_builder.py).
+official_recipe:
+  optimizer: AdamW
+  betas: [0.9, 0.999]
+  lr_policy: poly
+  warmup: linear
+  warmup_ratio: 1.0e-6
+  batch_size: 4
+  repeat_dataset_times: 3
+  lr: 0.002
+  weight_decay: 0.05
+  warmup_iters: 1000
+  epochs: 12
+
+seed: 42

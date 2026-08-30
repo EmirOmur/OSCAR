@@ -1,0 +1,47 @@
+# Optuna hyperparameter search (spec section 10). Fine-tunes from the
+# baseline checkpoint on the HPO train/val split ONLY — never test_full.
+#
+# Usage:
+#   docker compose run --rm oscar python scripts/run_hpo.py \
+#     --config configs/hpo/oscar_hpo.yaml
+
+study_name: oscar-finetuning-hpo-v2
+
+# SQLite by default (matches the notebook). Point at a PostgreSQL server
+# instead for multi-worker HPO, e.g.:
+#   postgresql://oscar:oscar@postgres:5432/oscar_hpo
+storage: sqlite:////workspace/outputs/experiments/optuna/oscar_finetuning_hpo.db
+
+target_trials: 15
+
+base_config: /opt/open-deepinfrared/configs/oscar/sota/oscar_w_noco_head_r18_caffe_fpn_p2_128_gn-head_1x_sirst_det2noco.py
+
+dataset:
+  root: /workspace/data/SIRST-V2
+  train_split: /workspace/data/SIRST-V2/splits/hpo/train_hpo.txt
+  val_split: /workspace/data/SIRST-V2/splits/hpo/val_hpo.txt
+
+training:
+  epochs: 8
+  batch_size: 4
+  workers: 2
+  seed: 42
+  # Baseline checkpoint each trial fine-tunes from:
+  load_from: /workspace/outputs/checkpoints/baseline/best_mnocoap.pth
+
+# Search space (fixed in src/oscar_pipeline via scripts/run_hpo.py, ported
+# from the notebook's oscar_hpo_resume_safe.py):
+#   lr            ~ LogUniform(5e-5, 5e-4)
+#   weight_decay  ~ LogUniform(1e-3, 1e-1)
+#   warmup_iters  ~ Categorical([250, 500, 1000])
+
+# Pruner: "none" reproduces the original notebook exactly (every trial runs
+# its full epoch budget). Set to "median" or "hyperband" to prune weak
+# trials early on validation/mNoCoAP (spec section 10) — this makes each
+# trial run one epoch at a time via --resume-from instead of one subprocess
+# call, so it is slower per-epoch but can finish more trials overall.
+pruner:
+  type: none
+  # type: median
+  # n_startup_trials: 5
+  # n_warmup_steps: 2

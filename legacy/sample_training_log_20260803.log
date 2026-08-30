@@ -1,0 +1,829 @@
+2026-08-03 07:54:03,252 - mmdet - INFO - Environment info:
+------------------------------------------------------------
+sys.platform: linux
+Python: 3.7.12 | packaged by conda-forge | (default, Oct 26 2021, 06:08:21) [GCC 9.4.0]
+CUDA available: True
+GPU 0: Tesla T4
+CUDA_HOME: /usr/local/cuda
+NVCC: Cuda compilation tools, release 12.8, V12.8.93
+GCC: gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+PyTorch: 1.12.1
+PyTorch compiling details: PyTorch built with:
+  - GCC 9.3
+  - C++ Version: 201402
+  - Intel(R) oneAPI Math Kernel Library Version 2024.0-Product Build 20231011 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v2.6.0 (Git Hash 52b5f107dd9cf10910aaa19cb47f3abf9b349815)
+  - OpenMP 201511 (a.k.a. OpenMP 4.5)
+  - LAPACK is enabled (usually provided by MKL)
+  - NNPACK is enabled
+  - CPU capability usage: AVX2
+  - CUDA Runtime 11.3
+  - NVCC architecture flags: -gencode;arch=compute_37,code=sm_37;-gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_61,code=sm_61;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_37,code=compute_37
+  - CuDNN 8.3.2  (built against CUDA 11.5)
+  - Magma 2.5.2
+  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CUDA_VERSION=11.3, CUDNN_VERSION=8.3.2, CXX_COMPILER=/opt/rh/devtoolset-9/root/usr/bin/c++, CXX_FLAGS= -fabi-version=11 -Wno-deprecated -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -fopenmp -DNDEBUG -DUSE_KINETO -DUSE_FBGEMM -DUSE_QNNPACK -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DEDGE_PROFILER_USE_KINETO -O2 -fPIC -Wno-narrowing -Wall -Wextra -Werror=return-type -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-unused-local-typedefs -Wno-strict-overflow -Wno-strict-aliasing -Wno-error=deprecated-declarations -Wno-stringop-overflow -Wno-psabi -Wno-error=pedantic -Wno-error=redundant-decls -Wno-error=old-style-cast -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Werror=cast-function-type -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_VERSION=1.12.1, USE_CUDA=ON, USE_CUDNN=ON, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_MKL=ON, USE_MKLDNN=OFF, USE_MPI=OFF, USE_NCCL=ON, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, 
+
+TorchVision: 0.13.1
+OpenCV: 5.0.0
+MMCV: 1.7.0
+MMCV Compiler: GCC 9.3
+MMCV CUDA Compiler: 11.3
+MMDetection: 2.25.2+3398042
+------------------------------------------------------------
+
+2026-08-03 07:54:04,283 - mmdet - INFO - Distributed training: False
+2026-08-03 07:54:05,359 - mmdet - INFO - Config:
+out_inds = [0, 1]
+sirst_version = 'sirstv2'
+depth = 18
+fpn_strides = [4, 8, 16, 32]
+split_cfg = dict(
+    train_split='splits/trainval_full.txt',
+    val_split='splits/test_full.txt',
+    test_split='splits/test_full.txt')
+backbone_cfg = dict(
+    stem_stride=2,
+    max_pooling=True,
+    strides=(1, 2, 2, 2),
+    depths=(2, 2, 2, 2),
+    block='basic',
+    pretrained='open-mmlab://resnet18_v1c')
+neck_cfg = dict(
+    out_inds=[0, 1], in_channels=[64, 128, 256, 512], out_channels=128)
+head_cfg = dict(in_channels=128)
+dataset_type = 'SIRSTDet2NoCoDataset'
+data_root = 'data/sirst/'
+img_norm_cfg = dict(
+    mean=[111.89, 111.89, 111.89], std=[27.62, 27.62, 27.62], to_rgb=True)
+train_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(type='LoadAnnotations', with_bbox=True),
+    dict(type='Resize', img_scale=(1000, 600), keep_ratio=True),
+    dict(type='RandomFlip', flip_ratio=0.5),
+    dict(type='NoCoTargets', mode='det2noco'),
+    dict(
+        type='Normalize',
+        mean=[111.89, 111.89, 111.89],
+        std=[27.62, 27.62, 27.62],
+        to_rgb=True),
+    dict(type='OSCARPad', size_divisor=32),
+    dict(type='OSCARFormatBundle'),
+    dict(
+        type='Collect', keys=['img', 'gt_bboxes', 'gt_labels', 'gt_noco_map'])
+]
+test_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(
+        type='MultiScaleFlipAug',
+        img_scale=(1000, 600),
+        flip=False,
+        transforms=[
+            dict(type='Resize', keep_ratio=True),
+            dict(type='RandomFlip'),
+            dict(
+                type='Normalize',
+                mean=[111.89, 111.89, 111.89],
+                std=[27.62, 27.62, 27.62],
+                to_rgb=True),
+            dict(type='OSCARPad', size_divisor=32),
+            dict(type='ImageToTensor', keys=['img']),
+            dict(type='Collect', keys=['img'])
+        ])
+]
+data = dict(
+    samples_per_gpu=8,
+    workers_per_gpu=2,
+    train=dict(
+        type='RepeatDataset',
+        times=3,
+        dataset=dict(
+            type='SIRSTDet2NoCoDataset',
+            ann_file=[
+                '/content/drive/MyDrive/OSCAR_HPO/datasets/SIRST-V2/splits/leakage_clean/trainval_full_clean.txt'
+            ],
+            img_prefix=['/content/drive/MyDrive/OSCAR_HPO/datasets/SIRST-V2/'],
+            pipeline=[
+                dict(type='LoadImageFromFile'),
+                dict(type='LoadAnnotations', with_bbox=True),
+                dict(type='Resize', img_scale=(1000, 600), keep_ratio=True),
+                dict(type='RandomFlip', flip_ratio=0.5),
+                dict(type='NoCoTargets', mode='det2noco'),
+                dict(
+                    type='Normalize',
+                    mean=[111.89, 111.89, 111.89],
+                    std=[27.62, 27.62, 27.62],
+                    to_rgb=True),
+                dict(type='OSCARPad', size_divisor=32),
+                dict(type='OSCARFormatBundle'),
+                dict(
+                    type='Collect',
+                    keys=['img', 'gt_bboxes', 'gt_labels', 'gt_noco_map'])
+            ])),
+    val=dict(
+        type='SIRSTDet2NoCoDataset',
+        ann_file=
+        '/content/drive/MyDrive/OSCAR_HPO/datasets/SIRST-V2/splits/test_full.txt',
+        img_prefix='/content/drive/MyDrive/OSCAR_HPO/datasets/SIRST-V2/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                type='MultiScaleFlipAug',
+                img_scale=(1000, 600),
+                flip=False,
+                transforms=[
+                    dict(type='Resize', keep_ratio=True),
+                    dict(type='RandomFlip'),
+                    dict(
+                        type='Normalize',
+                        mean=[111.89, 111.89, 111.89],
+                        std=[27.62, 27.62, 27.62],
+                        to_rgb=True),
+                    dict(type='OSCARPad', size_divisor=32),
+                    dict(type='ImageToTensor', keys=['img']),
+                    dict(type='Collect', keys=['img'])
+                ])
+        ]),
+    test=dict(
+        type='SIRSTDet2NoCoDataset',
+        ann_file=
+        '/content/drive/MyDrive/OSCAR_HPO/datasets/SIRST-V2/splits/test_full.txt',
+        img_prefix='/content/drive/MyDrive/OSCAR_HPO/datasets/SIRST-V2/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                type='MultiScaleFlipAug',
+                img_scale=(1000, 600),
+                flip=False,
+                transforms=[
+                    dict(type='Resize', keep_ratio=True),
+                    dict(type='RandomFlip'),
+                    dict(
+                        type='Normalize',
+                        mean=[111.89, 111.89, 111.89],
+                        std=[27.62, 27.62, 27.62],
+                        to_rgb=True),
+                    dict(type='OSCARPad', size_divisor=32),
+                    dict(type='ImageToTensor', keys=['img']),
+                    dict(type='Collect', keys=['img'])
+                ])
+        ]))
+norm_cfg = dict(type='BN', requires_grad=True)
+model = dict(
+    type='OSCARNet',
+    backbone=dict(
+        type='FlexResNet',
+        depths=(2, 2, 2, 2),
+        block='basic',
+        stem_stride=2,
+        max_pooling=True,
+        in_channels=3,
+        deep_stem=True,
+        out_indices=(0, 1, 2, 3),
+        strides=(1, 2, 2, 2),
+        norm_cfg=dict(type='BN', requires_grad=True),
+        norm_eval=False,
+        style='pytorch',
+        contract_dilation=True,
+        init_cfg=dict(
+            type='Pretrained',
+            checkpoint='open-mmlab://detectron/resnet50_caffe')),
+    neck=dict(
+        type='FlexFPN',
+        out_inds=[0, 1],
+        in_channels=[64, 128, 256, 512],
+        out_channels=128,
+        num_outs=4),
+    bbox_head=dict(
+        type='OSCARNoCoHead',
+        num_classes=1,
+        stride_ratio=1.5,
+        in_channels=128,
+        regress_ranges=((-1, 100000000.0), ),
+        stacked_convs=4,
+        feat_channels=64,
+        strides=[4, 8],
+        loss_coarse_cls=dict(
+            type='FocalLoss',
+            use_sigmoid=True,
+            gamma=3.0,
+            alpha=0.25,
+            loss_weight=2.0),
+        loss_refine_cls=dict(
+            type='FocalLoss',
+            use_sigmoid=True,
+            gamma=3.0,
+            alpha=0.25,
+            loss_weight=2.0),
+        loss_refine_noco=dict(
+            type='RegQualityFocalLoss',
+            beta=2.0,
+            use_sigmoid=True,
+            loss_weight=1000.0),
+        loss_coarse_bbox=dict(type='DIoULoss', loss_weight=1.0),
+        loss_refine_bbox=dict(type='DIoULoss', loss_weight=1.0)),
+    train_cfg=dict(
+        assigner=dict(
+            type='MaxIoUAssigner',
+            pos_iou_thr=0.5,
+            neg_iou_thr=0.4,
+            min_pos_iou=0,
+            ignore_iof_thr=-1),
+        allowed_border=-1,
+        pos_weight=-1,
+        debug=False),
+    test_cfg=dict(
+        nms_pre=1000,
+        min_bbox_size=0,
+        score_thr=0.05,
+        nms=dict(type='nms', iou_threshold=0.5),
+        max_per_img=100))
+optimizer = dict(
+    type='AdamW',
+    lr=0.00011844319751820385,
+    betas=(0.9, 0.999),
+    weight_decay=0.07969454818643935,
+    paramwise_cfg=dict(decay_rate=0.9, decay_type='stage_wise', num_layers=6))
+lr_config = dict(
+    policy='poly',
+    warmup='linear',
+    warmup_iters=250,
+    warmup_ratio=1e-06,
+    power=1.0,
+    min_lr=0.0)
+optimizer_config = dict(type='Fp16OptimizerHook', loss_scale='dynamic')
+runner = dict(type='EpochBasedRunner', max_epochs=12)
+checkpoint_config = dict(interval=1, max_keep_ckpts=3)
+log_config = dict(interval=50, hooks=[dict(type='TextLoggerHook')])
+custom_hooks = [dict(type='NumClassCheckHook')]
+dist_params = dict(backend='nccl')
+log_level = 'INFO'
+load_from = '/content/drive/MyDrive/OSCAR_HPO/checkpoints/oscar_hpo_best.pth'
+resume_from = None
+workflow = [('train', 1)]
+opencv_num_threads = 0
+mp_start_method = 'fork'
+work_dir = '/content/drive/MyDrive/OSCAR_HPO/experiments/paper_final_hpo_clean'
+auto_resume = False
+evaluation = dict(
+    interval=1, metric='mNoCoAP', save_best='mNoCoAP', rule='greater')
+gpu_ids = [0]
+
+2026-08-03 07:54:05,362 - mmdet - INFO - Set random seed to 42, deterministic: True
+2026-08-03 07:54:05,610 - mmdet - INFO - initialize OSCARNoCoHead with init_cfg {'type': 'Normal', 'layer': 'Conv2d', 'std': 0.01}
+Name of parameter - Initialization information
+
+backbone.stem.0.weight - torch.Size([32, 3, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.stem.1.weight - torch.Size([32]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.stem.1.bias - torch.Size([32]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.stem.3.weight - torch.Size([32, 32, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.stem.4.weight - torch.Size([32]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.stem.4.bias - torch.Size([32]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.stem.6.weight - torch.Size([64, 32, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.stem.7.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.stem.7.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer1.0.conv1.weight - torch.Size([64, 64, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer1.0.bn1.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer1.0.bn1.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer1.0.conv2.weight - torch.Size([64, 64, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer1.0.bn2.weight - torch.Size([64]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer1.0.bn2.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer1.1.conv1.weight - torch.Size([64, 64, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer1.1.bn1.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer1.1.bn1.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer1.1.conv2.weight - torch.Size([64, 64, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer1.1.bn2.weight - torch.Size([64]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer1.1.bn2.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer2.0.conv1.weight - torch.Size([128, 64, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer2.0.bn1.weight - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer2.0.bn1.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer2.0.conv2.weight - torch.Size([128, 128, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer2.0.bn2.weight - torch.Size([128]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer2.0.bn2.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer2.0.downsample.0.weight - torch.Size([128, 64, 1, 1]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer2.0.downsample.1.weight - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer2.0.downsample.1.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer2.1.conv1.weight - torch.Size([128, 128, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer2.1.bn1.weight - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer2.1.bn1.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer2.1.conv2.weight - torch.Size([128, 128, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer2.1.bn2.weight - torch.Size([128]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer2.1.bn2.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer3.0.conv1.weight - torch.Size([256, 128, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer3.0.bn1.weight - torch.Size([256]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer3.0.bn1.bias - torch.Size([256]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer3.0.conv2.weight - torch.Size([256, 256, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer3.0.bn2.weight - torch.Size([256]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer3.0.bn2.bias - torch.Size([256]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer3.0.downsample.0.weight - torch.Size([256, 128, 1, 1]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer3.0.downsample.1.weight - torch.Size([256]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer3.0.downsample.1.bias - torch.Size([256]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer3.1.conv1.weight - torch.Size([256, 256, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer3.1.bn1.weight - torch.Size([256]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer3.1.bn1.bias - torch.Size([256]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer3.1.conv2.weight - torch.Size([256, 256, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer3.1.bn2.weight - torch.Size([256]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer3.1.bn2.bias - torch.Size([256]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer4.0.conv1.weight - torch.Size([512, 256, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer4.0.bn1.weight - torch.Size([512]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer4.0.bn1.bias - torch.Size([512]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer4.0.conv2.weight - torch.Size([512, 512, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer4.0.bn2.weight - torch.Size([512]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer4.0.bn2.bias - torch.Size([512]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer4.0.downsample.0.weight - torch.Size([512, 256, 1, 1]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer4.0.downsample.1.weight - torch.Size([512]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer4.0.downsample.1.bias - torch.Size([512]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer4.1.conv1.weight - torch.Size([512, 512, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer4.1.bn1.weight - torch.Size([512]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer4.1.bn1.bias - torch.Size([512]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+backbone.layer4.1.conv2.weight - torch.Size([512, 512, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer4.1.bn2.weight - torch.Size([512]): 
+Initialized by user-defined `init_weights` in FlexResNet  
+
+backbone.layer4.1.bn2.bias - torch.Size([512]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+neck.lateral_convs.0.conv.weight - torch.Size([128, 64, 1, 1]): 
+Initialized by user-defined `init_weights` in FlexFPN  
+
+neck.lateral_convs.0.conv.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+neck.lateral_convs.1.conv.weight - torch.Size([128, 128, 1, 1]): 
+Initialized by user-defined `init_weights` in FlexFPN  
+
+neck.lateral_convs.1.conv.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+neck.lateral_convs.2.conv.weight - torch.Size([128, 256, 1, 1]): 
+Initialized by user-defined `init_weights` in FlexFPN  
+
+neck.lateral_convs.2.conv.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+neck.lateral_convs.3.conv.weight - torch.Size([128, 512, 1, 1]): 
+Initialized by user-defined `init_weights` in FlexFPN  
+
+neck.lateral_convs.3.conv.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+neck.fpn_convs.0.conv.weight - torch.Size([128, 128, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexFPN  
+
+neck.fpn_convs.0.conv.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+neck.fpn_convs.1.conv.weight - torch.Size([128, 128, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexFPN  
+
+neck.fpn_convs.1.conv.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+neck.fpn_convs.2.conv.weight - torch.Size([128, 128, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexFPN  
+
+neck.fpn_convs.2.conv.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+neck.fpn_convs.3.conv.weight - torch.Size([128, 128, 3, 3]): 
+Initialized by user-defined `init_weights` in FlexFPN  
+
+neck.fpn_convs.3.conv.bias - torch.Size([128]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_cls_convs.0.conv.weight - torch.Size([64, 128, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_cls_convs.0.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_cls_convs.0.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_cls_convs.1.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_cls_convs.1.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_cls_convs.1.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_cls_convs.2.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_cls_convs.2.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_cls_convs.2.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_cls_convs.3.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_cls_convs.3.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_cls_convs.3.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_cls_convs.0.conv.weight - torch.Size([64, 128, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_cls_convs.0.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_cls_convs.0.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_cls_convs.1.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_cls_convs.1.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_cls_convs.1.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_cls_convs.2.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_cls_convs.2.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_cls_convs.2.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_cls_convs.3.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_cls_convs.3.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_cls_convs.3.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_reg_convs.0.conv.weight - torch.Size([64, 192, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_reg_convs.0.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_reg_convs.0.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_reg_convs.1.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_reg_convs.1.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_reg_convs.1.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_reg_convs.2.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_reg_convs.2.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_reg_convs.2.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_reg_convs.3.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_reg_convs.3.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_reg_convs.3.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_reg_convs.0.conv.weight - torch.Size([64, 128, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_reg_convs.0.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_reg_convs.0.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_reg_convs.1.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_reg_convs.1.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_reg_convs.1.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_reg_convs.2.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_reg_convs.2.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_reg_convs.2.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_reg_convs.3.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_reg_convs.3.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_reg_convs.3.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_noco_convs.0.conv.weight - torch.Size([64, 128, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_noco_convs.0.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_noco_convs.0.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_noco_convs.1.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_noco_convs.1.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_noco_convs.1.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_noco_convs.2.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_noco_convs.2.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_noco_convs.2.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_noco_convs.3.conv.weight - torch.Size([64, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_noco_convs.3.gn.weight - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.refine_noco_convs.3.gn.bias - torch.Size([64]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.coarse_conv_cls.weight - torch.Size([1, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_conv_cls.bias - torch.Size([1]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_conv_reg.weight - torch.Size([4, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_conv_reg.bias - torch.Size([4]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_conv_mod.weight - torch.Size([1, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.coarse_conv_mod.bias - torch.Size([1]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_conv_cls.weight - torch.Size([1, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_conv_cls.bias - torch.Size([1]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_conv_reg.weight - torch.Size([4, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_conv_reg.bias - torch.Size([4]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_conv_noco.weight - torch.Size([1, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_conv_noco.bias - torch.Size([1]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_conv_mod.weight - torch.Size([1, 64, 3, 3]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.refine_conv_mod.bias - torch.Size([1]): 
+NormalInit: mean=0, std=0.01, bias=0 
+
+bbox_head.scales.0.scale - torch.Size([]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+
+bbox_head.scales.1.scale - torch.Size([]): 
+The value is the same before and after calling `init_weights` of OSCARNet  
+2026-08-03 07:54:28,565 - mmdet - INFO - Automatic scaling of learning rate (LR) has been disabled.
+2026-08-03 07:54:28,668 - mmdet - INFO - load checkpoint from local path: /content/drive/MyDrive/OSCAR_HPO/checkpoints/oscar_hpo_best.pth
+2026-08-03 07:54:30,066 - mmdet - INFO - Start running, host: root@309045d6bb22, work_dir: /content/drive/MyDrive/OSCAR_HPO/experiments/paper_final_hpo_clean
+2026-08-03 07:54:30,067 - mmdet - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) PolyLrUpdaterHook                  
+(ABOVE_NORMAL) Fp16OptimizerHook                  
+(NORMAL      ) CheckpointHook                     
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) PolyLrUpdaterHook                  
+(NORMAL      ) NumClassCheckHook                  
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) PolyLrUpdaterHook                  
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_train_iter:
+(ABOVE_NORMAL) Fp16OptimizerHook                  
+(NORMAL      ) CheckpointHook                     
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) CheckpointHook                     
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_val_epoch:
+(NORMAL      ) NumClassCheckHook                  
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_val_iter:
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_val_epoch:
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+after_run:
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+2026-08-03 07:54:30,072 - mmdet - INFO - workflow: [('train', 1)], max: 12 epochs
+2026-08-03 07:54:30,076 - mmdet - INFO - Checkpoints will be saved to /content/drive/MyDrive/OSCAR_HPO/experiments/paper_final_hpo_clean by HardDiskBackend.
+2026-08-03 07:55:07,110 - mmdet - INFO - Epoch [1][50/287]	lr: 2.321e-05, eta: 0:41:51, time: 0.740, data_time: 0.093, memory: 4849, loss_coarse_cls: 0.0709, loss_coarse_bbox: 0.2212, loss_refine_cls: 0.0701, loss_refine_bbox: 0.2340, loss_refine_noco: 0.0070, loss: 0.6031
+2026-08-03 07:55:39,876 - mmdet - INFO - Epoch [1][100/287]	lr: 4.690e-05, eta: 0:38:52, time: 0.655, data_time: 0.041, memory: 4850, loss_coarse_cls: 0.0720, loss_coarse_bbox: 0.2001, loss_refine_cls: 0.0829, loss_refine_bbox: 0.2080, loss_refine_noco: 0.0091, loss: 0.5722
+2026-08-03 07:56:12,002 - mmdet - INFO - Epoch [1][150/287]	lr: 7.059e-05, eta: 0:37:17, time: 0.642, data_time: 0.039, memory: 4850, loss_coarse_cls: 0.0753, loss_coarse_bbox: 0.1949, loss_refine_cls: 0.0727, loss_refine_bbox: 0.2005, loss_refine_noco: 0.0122, loss: 0.5556
+2026-08-03 07:56:45,377 - mmdet - INFO - Epoch [1][200/287]	lr: 9.428e-05, eta: 0:36:34, time: 0.668, data_time: 0.043, memory: 4850, loss_coarse_cls: 0.1323, loss_coarse_bbox: 0.2240, loss_refine_cls: 0.1319, loss_refine_bbox: 0.2327, loss_refine_noco: 0.0549, loss: 0.7758
+2026-08-03 07:57:18,682 - mmdet - INFO - Epoch [1][250/287]	lr: 1.180e-04, eta: 0:35:53, time: 0.666, data_time: 0.039, memory: 4851, loss_coarse_cls: 0.0954, loss_coarse_bbox: 0.2062, loss_refine_cls: 0.1146, loss_refine_bbox: 0.2140, loss_refine_noco: 0.0351, loss: 0.6653
+2026-08-03 07:57:44,199 - mmdet - INFO - Saving checkpoint at 1 epochs
+2026-08-03 07:58:21,789 - mmdet - INFO - Epoch [2][50/287]	lr: 1.086e-04, eta: 0:31:31, time: 0.732, data_time: 0.092, memory: 4851, loss_coarse_cls: 0.0627, loss_coarse_bbox: 0.2137, loss_refine_cls: 0.0882, loss_refine_bbox: 0.2209, loss_refine_noco: 0.0091, loss: 0.5947
+2026-08-03 07:58:54,155 - mmdet - INFO - Epoch [2][100/287]	lr: 1.086e-04, eta: 0:31:16, time: 0.647, data_time: 0.037, memory: 4851, loss_coarse_cls: 0.0844, loss_coarse_bbox: 0.2156, loss_refine_cls: 0.0833, loss_refine_bbox: 0.2272, loss_refine_noco: 0.0081, loss: 0.6187
+2026-08-03 07:59:26,948 - mmdet - INFO - Epoch [2][150/287]	lr: 1.086e-04, eta: 0:31:00, time: 0.656, data_time: 0.039, memory: 4853, loss_coarse_cls: 0.0880, loss_coarse_bbox: 0.2170, loss_refine_cls: 0.0950, loss_refine_bbox: 0.2271, loss_refine_noco: 0.0314, loss: 0.6584
+2026-08-03 07:59:58,904 - mmdet - INFO - Epoch [2][200/287]	lr: 1.086e-04, eta: 0:30:35, time: 0.639, data_time: 0.037, memory: 4853, loss_coarse_cls: 0.0651, loss_coarse_bbox: 0.2044, loss_refine_cls: 0.0731, loss_refine_bbox: 0.2162, loss_refine_noco: 0.0071, loss: 0.5660
+2026-08-03 08:00:31,675 - mmdet - INFO - Epoch [2][250/287]	lr: 1.086e-04, eta: 0:30:13, time: 0.655, data_time: 0.037, memory: 4853, loss_coarse_cls: 0.1173, loss_coarse_bbox: 0.2238, loss_refine_cls: 0.1156, loss_refine_bbox: 0.2376, loss_refine_noco: 0.0390, loss: 0.7333
+2026-08-03 08:00:55,873 - mmdet - INFO - Saving checkpoint at 2 epochs
+2026-08-03 08:01:32,795 - mmdet - INFO - Epoch [3][50/287]	lr: 9.870e-05, eta: 0:27:56, time: 0.718, data_time: 0.097, memory: 4853, loss_coarse_cls: 0.0860, loss_coarse_bbox: 0.2051, loss_refine_cls: 0.0890, loss_refine_bbox: 0.2135, loss_refine_noco: 0.0238, loss: 0.6174
+2026-08-03 08:02:05,128 - mmdet - INFO - Epoch [3][100/287]	lr: 9.870e-05, eta: 0:27:37, time: 0.647, data_time: 0.038, memory: 4853, loss_coarse_cls: 0.0776, loss_coarse_bbox: 0.2095, loss_refine_cls: 0.0871, loss_refine_bbox: 0.2133, loss_refine_noco: 0.0251, loss: 0.6125
+2026-08-03 08:02:38,083 - mmdet - INFO - Epoch [3][150/287]	lr: 9.870e-05, eta: 0:27:18, time: 0.659, data_time: 0.039, memory: 4853, loss_coarse_cls: 0.0557, loss_coarse_bbox: 0.2045, loss_refine_cls: 0.0611, loss_refine_bbox: 0.2108, loss_refine_noco: 0.0060, loss: 0.5382
+2026-08-03 08:03:10,077 - mmdet - INFO - Epoch [3][200/287]	lr: 9.870e-05, eta: 0:26:55, time: 0.640, data_time: 0.036, memory: 4853, loss_coarse_cls: 0.0558, loss_coarse_bbox: 0.1896, loss_refine_cls: 0.0587, loss_refine_bbox: 0.1964, loss_refine_noco: 0.0078, loss: 0.5083
+2026-08-03 08:03:41,705 - mmdet - INFO - Epoch [3][250/287]	lr: 9.870e-05, eta: 0:26:29, time: 0.633, data_time: 0.036, memory: 4853, loss_coarse_cls: 0.0625, loss_coarse_bbox: 0.2037, loss_refine_cls: 0.0769, loss_refine_bbox: 0.2162, loss_refine_noco: 0.0281, loss: 0.5873
+2026-08-03 08:04:05,945 - mmdet - INFO - Saving checkpoint at 3 epochs
+2026-08-03 08:04:42,946 - mmdet - INFO - Epoch [4][50/287]	lr: 8.883e-05, eta: 0:24:50, time: 0.721, data_time: 0.094, memory: 4853, loss_coarse_cls: 0.0544, loss_coarse_bbox: 0.1821, loss_refine_cls: 0.0519, loss_refine_bbox: 0.1893, loss_refine_noco: 0.0058, loss: 0.4835
+2026-08-03 08:05:14,479 - mmdet - INFO - Epoch [4][100/287]	lr: 8.883e-05, eta: 0:24:26, time: 0.631, data_time: 0.038, memory: 4853, loss_coarse_cls: 0.0556, loss_coarse_bbox: 0.1961, loss_refine_cls: 0.0665, loss_refine_bbox: 0.2080, loss_refine_noco: 0.0080, loss: 0.5342
+2026-08-03 08:05:46,057 - mmdet - INFO - Epoch [4][150/287]	lr: 8.883e-05, eta: 0:24:01, time: 0.631, data_time: 0.036, memory: 4853, loss_coarse_cls: 0.0690, loss_coarse_bbox: 0.2035, loss_refine_cls: 0.0799, loss_refine_bbox: 0.2214, loss_refine_noco: 0.0238, loss: 0.5975
+2026-08-03 08:06:17,832 - mmdet - INFO - Epoch [4][200/287]	lr: 8.883e-05, eta: 0:23:36, time: 0.635, data_time: 0.035, memory: 4853, loss_coarse_cls: 0.0897, loss_coarse_bbox: 0.2081, loss_refine_cls: 0.0907, loss_refine_bbox: 0.2181, loss_refine_noco: 0.0324, loss: 0.6390
+2026-08-03 08:06:49,946 - mmdet - INFO - Epoch [4][250/287]	lr: 8.883e-05, eta: 0:23:12, time: 0.642, data_time: 0.039, memory: 4853, loss_coarse_cls: 0.0518, loss_coarse_bbox: 0.1889, loss_refine_cls: 0.0626, loss_refine_bbox: 0.1969, loss_refine_noco: 0.0096, loss: 0.5097
+2026-08-03 08:07:13,637 - mmdet - INFO - Saving checkpoint at 4 epochs
+2026-08-03 08:07:50,081 - mmdet - INFO - Epoch [5][50/287]	lr: 7.896e-05, eta: 0:21:48, time: 0.705, data_time: 0.096, memory: 4853, loss_coarse_cls: 0.0756, loss_coarse_bbox: 0.1885, loss_refine_cls: 0.0845, loss_refine_bbox: 0.1955, loss_refine_noco: 0.0168, loss: 0.5608
+2026-08-03 08:08:22,069 - mmdet - INFO - Epoch [5][100/287]	lr: 7.896e-05, eta: 0:21:24, time: 0.640, data_time: 0.040, memory: 4853, loss_coarse_cls: 0.0619, loss_coarse_bbox: 0.1823, loss_refine_cls: 0.0857, loss_refine_bbox: 0.1869, loss_refine_noco: 0.0260, loss: 0.5428
+2026-08-03 08:08:54,161 - mmdet - INFO - Epoch [5][150/287]	lr: 7.896e-05, eta: 0:21:00, time: 0.642, data_time: 0.037, memory: 4853, loss_coarse_cls: 0.0675, loss_coarse_bbox: 0.1899, loss_refine_cls: 0.0725, loss_refine_bbox: 0.1974, loss_refine_noco: 0.0196, loss: 0.5468
+2026-08-03 08:09:26,244 - mmdet - INFO - Epoch [5][200/287]	lr: 7.896e-05, eta: 0:20:35, time: 0.642, data_time: 0.037, memory: 4853, loss_coarse_cls: 0.0500, loss_coarse_bbox: 0.1847, loss_refine_cls: 0.0569, loss_refine_bbox: 0.1948, loss_refine_noco: 0.0091, loss: 0.4956
+2026-08-03 08:09:57,956 - mmdet - INFO - Epoch [5][250/287]	lr: 7.896e-05, eta: 0:20:08, time: 0.634, data_time: 0.039, memory: 4853, loss_coarse_cls: 0.0413, loss_coarse_bbox: 0.1885, loss_refine_cls: 0.0590, loss_refine_bbox: 0.1967, loss_refine_noco: 0.0066, loss: 0.4921
+2026-08-03 08:10:20,427 - mmdet - INFO - Saving checkpoint at 5 epochs
+2026-08-03 08:10:57,495 - mmdet - INFO - Epoch [6][50/287]	lr: 6.909e-05, eta: 0:18:56, time: 0.717, data_time: 0.096, memory: 4853, loss_coarse_cls: 0.0635, loss_coarse_bbox: 0.1797, loss_refine_cls: 0.0612, loss_refine_bbox: 0.1842, loss_refine_noco: 0.0175, loss: 0.5061
+2026-08-03 08:11:29,195 - mmdet - INFO - Epoch [6][100/287]	lr: 6.909e-05, eta: 0:18:31, time: 0.634, data_time: 0.036, memory: 4853, loss_coarse_cls: 0.1099, loss_coarse_bbox: 0.1684, loss_refine_cls: 0.0594, loss_refine_bbox: 0.1800, loss_refine_noco: 0.0054, loss: 0.5231
+2026-08-03 08:12:01,108 - mmdet - INFO - Epoch [6][150/287]	lr: 6.909e-05, eta: 0:18:05, time: 0.638, data_time: 0.036, memory: 4853, loss_coarse_cls: 0.0659, loss_coarse_bbox: 0.1831, loss_refine_cls: 0.0840, loss_refine_bbox: 0.1920, loss_refine_noco: 0.0134, loss: 0.5384

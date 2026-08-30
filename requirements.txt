@@ -1,0 +1,62 @@
+# Pinned to match the original Colab `deepir` micromamba environment
+# (see environment_manifest.json / legacy training logs for provenance).
+# torch/torchvision/torchaudio CUDA wheels are installed separately in the
+# Dockerfile via --extra-index-url so this file also installs cleanly with
+# plain CPU wheels for local (non-Docker) unit testing.
+
+# --- core numerics / packaging pins (order matters: pip/setuptools first) ---
+pip==23.3.2
+setuptools==67.8.0
+wheel==0.41.3
+
+numpy==1.21.6
+pyyaml==6.0.1
+pandas==1.3.5
+scikit-learn==1.0.2
+scikit-image==0.19.3
+scipy==1.7.3
+matplotlib==3.5.3
+imageio==2.31.2
+tifffile==2021.11.2
+opencv-python-headless==4.8.1.78
+terminaltables==3.1.10
+tqdm==4.66.1
+
+# --- deep learning stack (mirrors Colab deepir env) ---
+torch==1.12.1
+torchvision==0.13.1
+torchaudio==0.12.1
+
+# mmcv-full is installed separately in the Dockerfile from the official
+# OpenMMLab wheel index (cu113/torch1.12.0) because it is not a plain
+# PyPI package for the CUDA build. mmdet / mmsegmentation follow it.
+mmdet==2.25.2
+mmsegmentation==0.29.1
+
+# mmcv.Config.dump() calls yapf.FormatCode(..., verify=True) internally;
+# yapf removed the `verify` kwarg in a later release (breaks with
+# "FormatCode() got an unexpected keyword argument 'verify'" — caught by
+# this project's own CPU smoke test, tests/fixtures/run_cpu_smoke_test.sh).
+# The original notebook hit and fixed this exact incompatibility with
+# yapf==0.40.1 (cell "45.9 MMCV config dump uyumluluğunu düzelt ve test
+# et"), but 0.40.1 requires importlib-metadata>=6.6.0 while mlflow==1.30.1
+# requires importlib-metadata<6 — an unresolvable conflict under pip's
+# resolver (the notebook's conda/micromamba install apparently never hit
+# this because it force-reinstalled yapf standalone, bypassing full
+# dependency resolution). yapf==0.33.0 still has the `verify` kwarg
+# (confirmed by inspecting its FormatCode signature) and has no
+# importlib-metadata dependency at all, so it satisfies both constraints.
+yapf==0.33.0
+
+# --- experiment tracking / HPO ---
+mlflow==1.30.1
+optuna==3.2.0
+
+# --- project tooling ---
+python-dotenv==0.21.1
+kneed==0.8.5
+imagehash==4.3.1
+ruff==0.4.4
+pytest==7.4.4
+pytest-cov==4.1.0
+jupyterlab==3.6.7

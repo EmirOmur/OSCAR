@@ -1,0 +1,60 @@
+# GPU profile (default). Requires the NVIDIA Container Toolkit on the host.
+# Usage:
+#   docker compose build
+#   docker compose run --rm oscar python scripts/validate_environment.py
+#   docker compose run --rm oscar python scripts/train.py --config configs/final/oscar_final.yaml
+#
+# For a machine with no GPU, use docker-compose.cpu.yml instead:
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml run --rm oscar ...
+
+services:
+  oscar:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_UID: ${UID:-1000}
+        APP_GID: ${GID:-1000}
+        DOCKER_IMAGE_TAG: oscar-sirstv2:${DOCKER_IMAGE_TAG:-local}
+    
+    shm_size: "8gb"
+
+    image: oscar-sirstv2:${DOCKER_IMAGE_TAG:-local}
+    container_name: oscar-sirstv2
+    env_file:
+      - .env
+    environment:
+      - PROJECT_ROOT=/workspace
+      - DATA_ROOT=/workspace/data
+      - SIRST_ROOT=/workspace/data/SIRST-V2
+      - OUTPUT_ROOT=/workspace/outputs
+      - CHECKPOINT_DIR=/workspace/outputs/checkpoints
+      - EXPERIMENT_DIR=/workspace/outputs/experiments
+      - LOG_DIR=/workspace/outputs/logs
+      - REPORT_DIR=/workspace/outputs/reports
+      - RUNS_DIR=/workspace/outputs/runs
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-all}
+    volumes:
+      - ${HOST_DATA_DIR:-./data}:/workspace/data
+      - ${HOST_OUTPUT_DIR:-./outputs}:/workspace/outputs
+      - ./configs:/workspace/configs
+    # No working_dir override here: the image's own WORKDIR is /workspace,
+    # where scripts/, configs/, src/ are baked in AND data/ and outputs/ are
+    # bind-mounted as subdirectories of that same tree — every relative path
+    # (Makefile targets, script default --out paths) resolves consistently
+    # whether it points at baked-in code or a host-mounted volume. Overriding
+    # working_dir to somewhere else (e.g. a separate /opt/... code root) was
+    # a bug in an earlier version of this file: relative --out paths silently
+    # wrote into the container's ephemeral filesystem instead of the mounted
+    # outputs/ volume, so results vanished when the container exited.
+    tty: true
+    stdin_open: true
+    ports:
+      - "8889:8888"  # only used by `make notebook` (docker compose run ... jupyter lab)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

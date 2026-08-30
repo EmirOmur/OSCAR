@@ -1,0 +1,28 @@
+# CPU-only override — no NVIDIA Container Toolkit required.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml build
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml run --rm oscar \
+#       python scripts/validate_environment.py
+#
+# CPU training of this exact mmdet/mmcv pin is unverified (see README
+# Troubleshooting) — this override exists so validate/audit/analyze/HPO-setup
+# commands and the test suite still run end-to-end on a machine with no GPU.
+
+services:
+  oscar:
+    deploy:
+      resources:
+        reservations:
+          # `devices: []` here does NOT clear the base file's populated GPU
+          # device-reservation list — Compose's file-merge for that field
+          # appends/merges by index rather than replacing, so an empty list
+          # override is silently a no-op and `docker compose run` still asks
+          # the daemon for an nvidia device, which fails hard on a host with
+          # no NVIDIA Container Toolkit (this broke CI: "could not select
+          # device driver \"nvidia\"" on GitHub's GPU-less runners). `!reset`
+          # is the Compose Specification's explicit "clear this key" merge
+          # directive and actually removes the reservation.
+          devices: !reset null
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=none
+      - CUDA_VISIBLE_DEVICES=

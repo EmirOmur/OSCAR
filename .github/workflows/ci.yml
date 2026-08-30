@@ -1,0 +1,134 @@
+name: CI
+
+# GPU training is NEVER exercised here — GitHub-hosted runners have no GPU.
+# This workflow only proves what can be proven on CPU: imports, config
+# parsing, lint, unit tests, the dataset/environment validators, and (in the
+# slower job) that the full Docker image actually builds and that its CPU
+# fallback path works. Real GPU training must be verified locally on an
+# NVIDIA-equipped Linux machine — see README.md "Smoke test" / "CPU and GPU
+# differences" sections.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  lint-and-test:
+    name: Lint, unit tests, config/notebook validation (CPU, no Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # NOTE: this job intentionally does NOT install torch/mmcv/mmdet — the
+      # pinned Python 3.7 + CUDA stack only exists inside the Docker image
+      # (see the docker-build job). Everything tested here is the
+      # pure-Python logic in src/oscar_pipeline that has no such dependency.
+      - name: Install lint/test/parsing dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest==7.4.4 ruff==0.4.4 pyyaml==6.0.1 numpy==1.26.4 kneed==0.8.5
+
+      - name: Ruff lint
+        run: ruff check src scripts tests
+
+      - name: Byte-compile every script/module (syntax check)
+        run: python -m py_compile src/oscar_pipeline/*.py scripts/*.py tests/*.py docker/*.py
+
+      - name: Unit tests
+        run: python -m pytest tests/ -v
+
+      - name: Validate all config YAML files parse
+        run: |
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          import yaml
+
+          failures = []
+          for path in Path("configs").rglob("*.yaml"):
+              try:
+                  data = yaml.safe_load(path.read_text(encoding="utf-8"))
+                  assert isinstance(data, dict), "config root must be a mapping"
+              except Exception as exc:
+                  failures.append(f"{path}: {exc!r}")
+          for path in Path(".").glob("*.ipynb"):
+              pass
+          for path in list(Path("notebooks").glob("*.ipynb")) + list(Path("legacy").glob("*.ipynb")):
+              import json
+              try:
+                  nb = json.loads(path.read_text(encoding="utf-8"))
+                  assert "cells" in nb and "nbformat" in nb
+              except Exception as exc:
+                  failures.append(f"{path}: {exc!r}")
+          if failures:
+              print("FAILED:")
+              for f in failures:
+                  print(" -", f)
+              sys.exit(1)
+          print("All configs and notebooks parse OK.")
+          PY
+
+      - name: Dataset validator dry-run (no dataset present -> must fail clearly, not crash)
+        run: |
+          set +e
+          python scripts/audit_dataset.py \
+            --image-root /tmp/nonexistent/images \
+            --annotation-root /tmp/nonexistent/annotations \
+            --train /tmp/nonexistent/train.txt \
+            --val /tmp/nonexistent/val.txt \
+            --test /tmp/nonexistent/test.txt \
+            --out /tmp/audit_out 2> /tmp/audit_stderr.log
+          code=$?
+          cat /tmp/audit_stderr.log
+          if [ $code -eq 0 ]; then
+            echo "Expected a non-zero exit for a missing dataset, got 0"; exit 1
+          fi
+          if ! grep -q "No such file or directory\|FileNotFoundError" /tmp/audit_stderr.log; then
+            echo "Expected a clear file-not-found error message, got something else"; exit 1
+          fi
+          echo "OK: missing dataset produces a clear, non-crashing error."
+
+  docker-build:
+    name: Docker image build + CPU smoke test
+    runs-on: ubuntu-latest
+    # Slow (compiles Python 3.7 from source + full CUDA/PyTorch/MMDetection
+    # stack) — only run on pushes to main and manual dispatch, not every PR.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free up disk space (CUDA devel image + full ML stack is large)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          docker system prune -af || true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Prepare .env
+        run: cp .env.example .env
+
+      - name: Build image (build-time validate_environment.py --build-check runs inside the Dockerfile)
+        run: docker compose build oscar
+
+      - name: CPU smoke test — environment validation inside the built image
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.cpu.yml run --rm oscar \
+            python scripts/validate_environment.py
+
+      - name: CPU smoke test — unit tests inside the built image
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.cpu.yml run --rm oscar \
+            python -m pytest tests/ -v
+
+      - name: CPU smoke test — synthetic fixture dataset audit + short training dry-run
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.cpu.yml run --rm oscar \
+            bash tests/fixtures/run_cpu_smoke_test.sh

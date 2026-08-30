@@ -1,0 +1,34 @@
+{
+  "study": "oscar-finetuning-hpo-v2",
+  "recovered_from_existing_outputs": true,
+  "completed_trials": 3,
+  "best_trial": 0,
+  "best_value": 0.7826037804285685,
+  "best_params": {
+    "lr": 0.00011844319751820385,
+    "weight_decay": 0.07969454818643935,
+    "warmup_iters": 250,
+    "grad_clip": 35.0
+  },
+  "best_checkpoint": "/content/drive/MyDrive/OSCAR_HPO/experiments/hpo_trials/trial_000/best_mNoCoAP_epoch_4.pth",
+  "all_recovered_candidates": [
+    {
+      "trial": 0,
+      "value": 0.7826037804285685,
+      "checkpoint": "/content/drive/MyDrive/OSCAR_HPO/experiments/hpo_trials/trial_000/best_mNoCoAP_epoch_4.pth",
+      "trial_dir": "/content/drive/MyDrive/OSCAR_HPO/experiments/hpo_trials/trial_000"
+    },
+    {
+      "trial": 2,
+      "value": 0.7432465718852149,
+      "checkpoint": "/content/drive/MyDrive/OSCAR_HPO/experiments/hpo_trials/trial_002/best_mNoCoAP_epoch_7.pth",
+      "trial_dir": "/content/drive/MyDrive/OSCAR_HPO/experiments/hpo_trials/trial_002"
+    },
+    {
+      "trial": 3,
+      "value": 0.7460554010338254,
+      "checkpoint": "/content/drive/MyDrive/OSCAR_HPO/experiments/hpo_trials/trial_003/best_mNoCoAP_epoch_8.pth",
+      "trial_dir": "/content/drive/MyDrive/OSCAR_HPO/experiments/hpo_trials/trial_003"
+    }
+  ]
+}
